@@ -48,13 +48,6 @@
       </ul>
 
       <div class="nav-cta">
-        <!-- Persistent Auth Status Pill (Desktop) -->
-        <div id="navAuthPill" class="nav-auth-pill-container">
-          <button type="button" class="auth-pill-logged-out" onclick="window.BPSAuth ? window.BPSAuth.openAuthModal(null) : null" title="Masuk dengan Akun Fungsionaris BEM FTEIC ITS">
-            <span class="auth-pill-dot"></span>
-            <span class="auth-pill-text">Public View &bull; <strong>Masuk Fungsionaris</strong></span>
-          </button>
-        </div>
         <a href="#staf" class="btn-primary">Performance Appraisal Report</a>
       </div>
 
@@ -67,13 +60,6 @@
 
   <!-- Mobile Menu Drawer -->
   <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigasi Mobile">
-    <!-- Persistent Auth Status Pill (Mobile Drawer) -->
-    <div id="mobileAuthPill" class="mobile-auth-pill-container" style="margin-bottom: 14px;">
-      <button type="button" class="auth-pill-logged-out" onclick="window.BPSAuth ? window.BPSAuth.openAuthModal(null) : null" title="Masuk dengan Akun Fungsionaris BEM FTEIC ITS">
-        <span class="auth-pill-dot"></span>
-        <span class="auth-pill-text">Public View &bull; <strong>Masuk Fungsionaris</strong></span>
-      </button>
-    </div>
     <a href="index.html" class="active" style="color: var(--accent);">Beranda</a>
     <a href="about-bps.html">Tentang BPS</a>
     <a href="biro-personalia.html">Biro Personalia</a>
@@ -168,8 +154,8 @@
         <h2 class="section-title reveal">Daftar Fungsionaris &amp; <em>Performance Appraisal Report</em>
         </h2>
         <p class="section-sub reveal reveal-delay-2">
-          Cari nama Anda atau gunakan filter departemen di bawah, masuk dengan akun fungsionaris, dan akses langsung lembar
-          evaluasi berkala Anda.
+          Cari nama Anda atau gunakan filter departemen di bawah, masukkan PIN personal Anda, lalu buka lembar
+          evaluasi atau rapor kinerja berkala Anda secara privat.
         </p>
       </div>
 
@@ -182,7 +168,7 @@
               Pengumuman Periode Pengisian <em>Performance Appraisal (PA)</em>
             </h3>
             <p class="pa-schedule-desc">
-              Per <strong>22 Oktober 2026</strong>, <strong>Periode Pengisian PA September telah resmi ditutup</strong> pada Rabu, 21 Oktober 2026 pukul 23.59 WIB dan seluruh data evaluasi telah selesai direkapitulasi oleh Biro Personalia. Seluruh fungsionaris BEM FTEIC ITS Kabinet Polaris dapat meninjau rapor dan evaluasi masing-masing melalui direktori fungsionaris.
+              Per <strong>02 Desember 2026</strong>, <strong>Periode Pengisian PA Oktober 2026 telah resmi dibuka</strong> hingga <strong>Jumat, 4 Desember 2026 pukul 23.59 WIB</strong>. Seluruh fungsionaris BEM FTEIC ITS Kabinet Polaris diwajibkan menuntaskan penilaian rekan kerja melalui formulir Google Sheets sebelum batas tenggat waktu.
             </p>
           </div>
         </div>
@@ -211,17 +197,17 @@
               <div class="pa-deadline-val" style="color: #334155;">SELESAI DIREKAP (07 OKT 2026)</div>
             </div>
             <p class="pa-card-info">
-              Rekapitulasi nilai dan apresiasi kinerja bulanan fungsionaris telah rampung dan disajikan lengkap pada papan penghargaan di bawah.
+              Rekapitulasi nilai dan apresiasi kinerja bulanan fungsionaris telah rampung dan diarsipkan permanen pada papan penghargaan di bawah.
             </p>
           </div>
 
           <!-- Card PA September (Closed / Selesai Direkap) -->
-          <div class="pa-card pa-card-completed" style="border-color: rgba(30, 41, 59, 0.15); background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);">
+          <div class="pa-card pa-card-completed">
             <div class="pa-card-status-row">
               <span class="pa-chip pa-chip-past" style="background: #F1F5F9; color: #475569; border-color: #CBD5E1;">
-                <span class="pa-chip-dot" style="background: #64748B;"></span> Selesai Direkap &amp; Ditutup
+                <span class="pa-chip-dot" style="background: #64748B;"></span> Selesai Direkap
               </span>
-              <span class="pa-deadline-countdown" style="color: #475569; font-weight: 700;">Ditutup: 21 Okt 23.59</span>
+              <span class="pa-deadline-countdown" style="color: #475569; font-weight: 700;">Telah Ditutup (21 Okt)</span>
             </div>
             <div class="pa-card-period-name">PA SEPTEMBER</div>
             <div class="pa-card-dates">
@@ -231,14 +217,41 @@
                 <line x1="8" y1="2" x2="8" y2="6"></line>
                 <line x1="3" y1="10" x2="21" y2="10"></line>
               </svg>
-              <span><strong>09 OKTOBER (20.00 WIB) – 21 OKTOBER 2026 (23.59 WIB)</strong></span>
+              <span><strong>09 – 21 OKTOBER 2026</strong></span>
             </div>
-            <div class="pa-card-deadline-alert" style="border-left-color: #059669; background: rgba(5, 150, 105, 0.06);">
-              <div class="pa-deadline-label" style="color: #065F46;">STATUS EVALUASI:</div>
-              <div class="pa-deadline-val" style="color: #047857;">PENGISIAN RESMI DITUTUP • 100% SELESAI DIREKAP</div>
+            <div class="pa-card-deadline-alert" style="border-left-color: #64748B;">
+              <div class="pa-deadline-label" style="color: #475569;">STATUS PENILAIAN:</div>
+              <div class="pa-deadline-val" style="color: #334155;">SELESAI DIREKAP (21 OKT 2026)</div>
             </div>
             <p class="pa-card-info">
-              Periode evaluasi kinerja PA September telah resmi berakhir per 21 Oktober 2026 pukul 23.59 WIB. Formulir Google Sheets telah dinonaktifkan dan seluruh hasil evaluasi telah direkapitulasi secara lengkap.
+              Rekapitulasi final dan papan apresiasi PA September telah diumumkan lengkap serta diarsipkan secara permanen oleh Biro Personalia.
+            </p>
+          </div>
+
+          <!-- Card PA Oktober (Ongoing / Active) -->
+          <div class="pa-card pa-card-active">
+            <div class="pa-card-status-row">
+              <span class="pa-chip pa-chip-active">
+                <span class="pa-chip-dot"></span> Sedang Berlangsung
+              </span>
+              <span class="pa-deadline-countdown" style="color: #065F46; font-weight: 700;">Batas Akhir: 4 Des 23.59</span>
+            </div>
+            <div class="pa-card-period-name">PA OKTOBER</div>
+            <div class="pa-card-dates">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span><strong>02 DESEMBER – 04 DESEMBER 2026 (23.59 WIB)</strong></span>
+            </div>
+            <div class="pa-card-deadline-alert">
+              <div class="pa-deadline-label">DEADLINE PENGERJAAN:</div>
+              <div class="pa-deadline-val">JUMAT, 4 DESEMBER 2026 • PUKUL 23.59 WIB</div>
+            </div>
+            <p class="pa-card-info">
+              Periode evaluasi kinerja PA Oktober 2026 saat ini aktif. Seluruh fungsionaris wajib mengisi rubrik evaluasi rekan kerja melalui Google Sheets sebelum batas waktu berakhir.
             </p>
           </div>
         </div>
@@ -250,7 +263,7 @@
               <line x1="12" y1="16" x2="12" y2="12"></line>
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
             </svg>
-            <span><strong>Status Evaluasi:</strong> Pengisian PA September telah resmi berakhir. Seluruh fungsionaris dapat meninjau rapor dan evaluasi masing-masing melalui tombol <strong>Rapor</strong> pada direktori fungsionaris di bawah.</span>
+            <span><strong>Panduan Pengisian:</strong> Cari nama Anda pada direktori di bawah, klik tombol <strong>Isi PA ↗</strong> (atau <strong>Rapor</strong>), masukkan PIN personal Anda, lalu selesaikan penilaian <strong>PA Oktober 2026</strong> di Google Sheets sebelum Jumat, 4 Desember 2026 pukul 23.59 WIB.</span>
           </div>
         </div>
       </div>
@@ -266,11 +279,11 @@
                 <circle cx="12" cy="8" r="7"></circle>
                 <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
               </svg>
-              Rekapitulasi Resmi PA Agustus 2026
+              Rekapitulasi Resmi PA Agustus &amp; September 2026
             </span>
-            <span class="pa-awards-badge september" style="background: rgba(100, 116, 139, 0.12); color: var(--text-2); border-color: rgba(100, 116, 139, 0.25);">
-              <span class="pa-chip-dot" style="background: #94a3b8; box-shadow: none;"></span>
-              Status: PA September Resmi Ditutup (Selesai Direkap)
+            <span class="pa-awards-badge september">
+              <span class="pa-chip-dot"></span>
+              Periode Berjalan: PA Oktober (Deadline Jumat, 4 Des 23.59 WIB)
             </span>
           </div>
           <h3 class="pa-awards-title">
@@ -278,7 +291,7 @@
           </h3>
         </div>
 
-        <!-- ── TAB SWITCHER PAPAN APRESIASI: PA AGUSTUS & PA SEPTEMBER ── -->
+        <!-- ── TAB SWITCHER PAPAN APRESIASI: PA AGUSTUS, PA SEPTEMBER & PA OKTOBER ── -->
         <div class="pa-period-tabs-bar">
           <div class="pa-period-tabs" role="tablist">
             <button type="button" class="pa-period-tab" id="paTabAgustus" onclick="switchPaAwardsPeriod('agustus')" role="tab" aria-selected="false">
@@ -290,6 +303,11 @@
               <span class="pa-tab-icon">🏆</span>
               <span class="pa-tab-title">PA September 2026</span>
               <span class="pa-tab-badge september">Rekapitulasi Final</span>
+            </button>
+            <button type="button" class="pa-period-tab" id="paTabOktober" onclick="switchPaAwardsPeriod('oktober')" role="tab" aria-selected="false">
+              <span class="pa-tab-icon">⏳</span>
+              <span class="pa-tab-title">PA Oktober 2026</span>
+              <span class="pa-tab-badge oktober">Sedang Berlangsung</span>
             </button>
           </div>
         </div>
@@ -1411,47 +1429,66 @@
         </div>
         <!-- END paAwardsContentSeptember -->
 
+        <!-- ── TAB VIEW 3: PA OKTOBER 2026 (SEDANG BERLANGSUNG / COMING SOON) ── -->
+        <div id="paAwardsContentOktober" class="pa-period-view hidden">
+          <div class="pa-coming-soon-card">
+            <div class="pa-coming-soon-glow" aria-hidden="true"></div>
+            <div class="pa-coming-soon-badge-wrap">
+              <span class="pa-cs-badge live-dot">
+                <span class="pa-cs-pulse"></span>
+                Periode Pengisian Sedang Berlangsung
+              </span>
+              <span class="pa-cs-badge date">Deadline: Jumat, 4 Des 2026 23.59 WIB</span>
+            </div>
+
+            <div class="pa-coming-soon-hero">
+              <div class="pa-cs-icon-wrap">
+                <span class="pa-cs-icon">⏳</span>
+              </div>
+              <h3 class="pa-cs-title">Papan Apresiasi PA Oktober 2026</h3>
+              <p class="pa-cs-highlight">Coming Soon</p>
+              <p class="pa-cs-reveal-tag">(Reveal setelah periode pengisian PA Oktober selesai direkap)</p>
+              <p class="pa-cs-desc">
+                Papan Apresiasi, Best Department of the Month, Best Overall Staff, Best Sekdep, dan Best Staff per Departemen untuk <strong>Periode PA Oktober 2026</strong> sedang dalam tahap pengisian penilaian 360° melalui Google Sheets. Segera tuntaskan evaluasi Anda sebelum batas tenggat waktu berakhir.
+              </p>
+            </div>
+
+            <!-- Countdown Timer Menuju Batas Akhir Pengisian PA Oktober -->
+            <div class="pa-cs-countdown-box">
+              <div class="pa-cs-countdown-header">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span>Hitung Mundur Batas Akhir Pengisian PA Oktober:</span>
+              </div>
+              <div class="pa-cs-countdown-grid" id="paOktoberCountdown">
+                <div class="pa-cs-time-card">
+                  <span class="pa-cs-time-num" id="csDays">00</span>
+                  <span class="pa-cs-time-label">Hari</span>
+                </div>
+                <div class="pa-cs-time-card">
+                  <span class="pa-cs-time-num" id="csHours">00</span>
+                  <span class="pa-cs-time-label">Jam</span>
+                </div>
+                <div class="pa-cs-time-card">
+                  <span class="pa-cs-time-num" id="csMinutes">00</span>
+                  <span class="pa-cs-time-label">Menit</span>
+                </div>
+                <div class="pa-cs-time-card">
+                  <span class="pa-cs-time-num" id="csSeconds">00</span>
+                  <span class="pa-cs-time-label">Detik</span>
+                </div>
+              </div>
+              <div class="pa-cs-deadline-info">
+                ⏰ Deadline Pengisian Lembar Kerja: <strong>Jumat, 4 Desember 2026 pukul 23.59 WIB</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- END paAwardsContentOktober -->
+
       </div>
 
-      <!-- ── 4C. RESTRICTED ACCESS GATE (HANYA UNTUK PENGUNJUNG PUBLIK / BELUM LOGIN) ── -->
-      <div id="paPublicLockGate" class="pa-locked-gate-card reveal">
-        <div class="pa-lock-shield-wrap">
-          <div class="pa-lock-shield-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-          </div>
-        </div>
-        <div class="pa-lock-content">
-          <h3 class="pa-lock-title">Direktori &amp; Rapor Evaluasi Fungsionaris</h3>
-          <p class="pa-lock-desc">
-            Untuk menjaga privasi data rekan-rekan fungsionaris BEM FTEIC ITS 2026, silakan masuk ke akun Anda terlebih dahulu untuk melihat lembar rapor kinerja.
-          </p>
-          <div class="pa-lock-actions">
-            <button type="button" class="btn-auth-primary" style="width: auto; padding: 11px 24px;" onclick="if(window.BPSAuth) window.BPSAuth.openAuthModal(null, 'login')">
-              Masuk ke Akun
-            </button>
-            <button type="button" class="btn-hero-secondary" style="color: var(--text-1) !important; background: var(--surface); border: 1px solid var(--border);" onclick="if(window.BPSAuth) window.BPSAuth.openAuthModal(null, 'register')">
-              Daftar Akun Baru
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ── 4D. PROTECTED DIRECTORY AREA (AKTIF SETELAH PENGGUNA SIGN IN) ── -->
-      <div id="paDirectoryProtectedArea" style="display: none;">
-
-        <!-- Active Session Status Banner -->
-        <div id="paSessionBanner" class="pa-session-banner">
-          <div class="pa-session-left">
-            <span class="status-live-dot"></span>
-            <span>Masuk sebagai <strong id="paSessionUserName">Fungsionaris</strong> (<span id="paSessionUserDept">BEM FTEIC</span>)</span>
-          </div>
-          <div class="pa-session-right">
-            <button type="button" class="pa-session-logout-btn" onclick="if(window.BPSAuth) window.BPSAuth.signOutUser()">Keluar</button>
-          </div>
-        </div>
+      <!-- ── 4C. DIREKTORI FUNGSIONARIS (AKSES LANGSUNG TANPA LOGIN FIREBASE, TERPROTEKSI PIN PERSONAL) ── -->
+      <div id="paDirectoryProtectedArea" style="display: block;">
 
         <!-- Controls: Filter Tabs & Live Search Bar -->
         <div class="controls-wrapper">
@@ -1584,12 +1621,11 @@
             </div>
             <div class="faq-answer">
               <div class="faq-answer-inner">
-                Jadwal periode pengisian Performance Appraisal fungsionaris terbagi menjadi dua tahapan:
+                Jadwal periode pengisian Performance Appraisal fungsionaris BEM FTEIC ITS 2026:
                 <ul style="margin: 8px 0 0 18px; line-height: 1.6;">
-                  <li><strong>PA AGUSTUS:</strong> 04 – 07 OKTOBER 2026 &bull; <strong>DEADLINE: RABU, 7 OKTOBER 2026
-                      PUKUL 23.59 WIB</strong> (<em>Sudah Lewat &amp; Selesai Direkap</em>).</li>
-                  <li><strong>PA SEPTEMBER:</strong> 09 OKTOBER (20.00 WIB) – 21 OKTOBER 2026 &bull; <strong>DEADLINE: RABU, 21 OKTOBER
-                      2026 PUKUL 23.59 WIB</strong> (<em>Resmi Ditutup &amp; 100% Selesai Direkap</em>).</li>
+                  <li><strong>PA OKTOBER (SEDANG BERLANGSUNG):</strong> 02 – 04 DESEMBER 2026 &bull; <strong>DEADLINE: JUMAT, 4 DESEMBER 2026 PUKUL 23.59 WIB</strong> (<em>Aktif di Google Sheets</em>).</li>
+                  <li><strong>PA SEPTEMBER:</strong> 09 – 21 OKTOBER 2026 (<em>Sudah Lewat &amp; Selesai Direkap</em>).</li>
+                  <li><strong>PA AGUSTUS:</strong> 04 – 07 OKTOBER 2026 (<em>Sudah Lewat &amp; Selesai Direkap</em>).</li>
                 </ul>
               </div>
             </div>
@@ -1906,7 +1942,7 @@
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
-          <span>Verifikasi PIN Personal untuk Buka Rapor</span>
+          <span id="pinModalTargetText">Verifikasi PIN Personal untuk Buka Rapor</span>
         </div>
       </div>
 
@@ -1997,7 +2033,7 @@
           <div class="pm-nrp-row">
             <span id="pmNrp" class="pm-nrp-text">NRP: -</span>
             <span class="pm-divider">•</span>
-            <span class="pm-period-text" id="pmPeriodText">Periode: PA September 2026 (09 Okt 20.00 – 21 Okt 23.59)</span>
+            <span class="pm-period-text" id="pmPeriodText">Periode: PA Oktober 2026 (Deadline Jumat, 4 Des 23.59 WIB)</span>
           </div>
           <div class="pm-privacy-verified-badge" title="Data evaluasi telah diotentikasi via PIN">
             <span class="privacy-lock-dot"></span>
@@ -2006,23 +2042,32 @@
         </div>
       </div>
 
-      <!-- ── PERIODE SELECTOR SWITCHER (PA SEPTEMBER LIVE VS ARSIP PA AGUSTUS) ── -->
+      <!-- ── PERIODE SELECTOR SWITCHER (PA OKTOBER LIVE VS ARSIP PA SEPTEMBER & AGUSTUS) ── -->
       <div class="pm-period-selector-bar">
         <div class="pm-period-tabs" role="tablist" aria-label="Pilih Periode Penilaian">
-          <button type="button" id="pmTabSeptember" class="pm-period-tab active" role="tab" aria-selected="true"
-            onclick="switchModalPeriod('september')" title="Tampilkan evaluasi PA September yang sedang berjalan live dari Google Sheets">
+          <button type="button" id="pmTabOktober" class="pm-period-tab active" role="tab" aria-selected="true"
+            onclick="switchModalPeriod('oktober')" title="Tampilkan evaluasi PA Oktober yang sedang berjalan live dari Google Sheets">
             <div class="pm-period-tab-header">
-              <span class="pm-tab-dot september"></span>
-              <span class="pm-tab-label">PA September 2026</span>
+              <span class="pm-tab-dot oktober"></span>
+              <span class="pm-tab-label">PA Oktober 2026</span>
               <span class="pm-tab-badge live">Live 24/7</span>
             </div>
-            <span class="pm-tab-subtext">Periode Berjalan (09 Okt 20.00 – 21 Okt 23.59)</span>
+            <span class="pm-tab-subtext">Periode Berjalan (Deadline 04 Des 23.59)</span>
+          </button>
+          <button type="button" id="pmTabSeptember" class="pm-period-tab" role="tab" aria-selected="false"
+            onclick="switchModalPeriod('september')" title="Tampilkan hasil rekapitulasi resmi PA September yang telah selesai (arsip permanen)">
+            <div class="pm-period-tab-header">
+              <span class="pm-tab-dot september"></span>
+              <span class="pm-tab-label">Arsip PA September</span>
+              <span class="pm-tab-badge final">Rekap Selesai</span>
+            </div>
+            <span class="pm-tab-subtext">Hasil Resmi Terkunci Biro Personalia</span>
           </button>
           <button type="button" id="pmTabAgustus" class="pm-period-tab" role="tab" aria-selected="false"
             onclick="switchModalPeriod('agustus')" title="Tampilkan hasil rekapitulasi resmi PA Agustus yang telah selesai (arsip permanen)">
             <div class="pm-period-tab-header">
               <span class="pm-tab-dot agustus"></span>
-              <span class="pm-tab-label">Arsip PA Agustus 2026</span>
+              <span class="pm-tab-label">Arsip PA Agustus</span>
               <span class="pm-tab-badge final">Rekap Selesai</span>
             </div>
             <span class="pm-tab-subtext">Hasil Resmi Terkunci Biro Personalia</span>
@@ -2032,9 +2077,9 @@
 
       <!-- Quick Switch Hint Link -->
       <div id="pmPeriodSwitchHint" class="pm-period-switch-hint">
-        <button type="button" class="pm-hint-btn" onclick="switchModalPeriod('agustus')">
+        <button type="button" class="pm-hint-btn" onclick="switchModalPeriod('september')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          Ingin melihat hasil rekapitulasi resmi PA Agustus? <strong>Buka Arsip PA Agustus &rarr;</strong>
+          Ingin melihat hasil rekapitulasi resmi PA September? <strong>Buka Arsip PA September &rarr;</strong>
         </button>
         <button type="button" class="pm-hint-btn pm-hint-bph" onclick="scrollToBphFeedback()" title="Gulir langsung ke Catatan Evaluasi BPH (Ketua BEM &amp; Sekjen)">
           <span>🏛️</span>
@@ -2068,13 +2113,14 @@
             </svg>
             <span id="pmRefreshBtnText">Sinkronkan Live</span>
           </button>
-          <button type="button" id="pmLiveFillBtn" class="pm-live-fill-btn" onclick="showToast('Pengisian Ditutup', 'Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.')"
-            title="Periode pengisian PA September telah resmi ditutup" style="opacity: 0.6; cursor: not-allowed;">
+          <button type="button" id="pmLiveFillBtn" class="pm-live-fill-btn" onclick="transitionFromProgressToSheet()"
+            title="Buka form lembar kerja Google Sheets untuk mengisi evaluasi PA Oktober">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
-            <span>Pengisian Ditutup</span>
+            <span>Isi Lembar PA ↗</span>
           </button>
         </div>
       </div>
@@ -2098,11 +2144,11 @@
           <div class="pm-bento-sub" id="pmStudentStatusSub">Kondisi Aktif &amp; Tertib</div>
         </div>
 
-        <div class="pm-bento-card" onclick="showToast('Pengisian Ditutup', 'Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.')" style="cursor: default;"
-          title="Periode evaluasi telah resmi ditutup &amp; selesai direkap">
+        <div class="pm-bento-card" onclick="transitionFromProgressToSheet()" style="cursor: pointer;"
+          title="Klik untuk membuka Google Spreadsheet evaluasi PA Oktober">
           <div class="pm-bento-label">Status Form Evaluasi</div>
-          <div class="pm-bento-value" id="pmFormStatus">Selesai Direkap</div>
-          <div class="pm-bento-sub" id="pmSheetAvailability">Periode Resmi Ditutup</div>
+          <div class="pm-bento-value" id="pmFormStatus">Terhubung &amp; Aktif</div>
+          <div class="pm-bento-sub" id="pmSheetAvailability">Google Sheets Privat</div>
         </div>
       </div>
 
@@ -2221,12 +2267,14 @@
         <button type="button" class="btn-modal-cancel" onclick="closeProgressModal()">
           Tutup
         </button>
-        <button type="button" id="pmGoToSheetBtn" class="btn-modal-submit" onclick="showToast('Pengisian Ditutup', 'Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.')" style="opacity: 0.6; cursor: not-allowed;">
+        <button type="button" id="pmGoToSheetBtn" class="btn-modal-submit" onclick="transitionFromProgressToSheet()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
           </svg>
-          <span>Pengisian Form Telah Ditutup</span>
+          <span>Isi Lembar PA Oktober ↗</span>
         </button>
       </div>
 
@@ -2295,7 +2343,6 @@
   <script src="functionary_directory.js"></script>
   <script src="counseling_data.js"></script>
   <script src="bph_evaluasi_departemen.js"></script>
-  <script type="module" src="firebase-auth.js"></script>
   <script src="app.js" defer></script>
 </body>
 

@@ -2853,8 +2853,14 @@ body::before {
 
 .pm-period-tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
+}
+
+@media (max-width: 680px) {
+  .pm-period-tabs {
+    grid-template-columns: 1fr;
+  }
 }
 
 .pm-period-tab {
@@ -2900,9 +2906,14 @@ body::before {
   flex-shrink: 0;
 }
 
-.pm-tab-dot.september {
+.pm-tab-dot.oktober {
   background: #10B981;
   box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+}
+
+.pm-tab-dot.september {
+  background: #0EA5E9;
+  box-shadow: 0 0 6px rgba(14, 165, 233, 0.55);
 }
 
 .pm-tab-dot.agustus {
@@ -13416,6 +13427,16 @@ body::before {
 }
 
 .pa-period-tab.active .pa-tab-badge.september {
+  background: rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+}
+
+.pa-tab-badge.oktober {
+  background: rgba(16, 185, 129, 0.16);
+  color: #047857;
+}
+
+.pa-period-tab.active .pa-tab-badge.oktober {
   background: rgba(255, 255, 255, 0.25);
   color: #FFFFFF;
 }

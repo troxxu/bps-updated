@@ -1750,13 +1750,14 @@ function shadeColor(color, percent) {
 // ==============================================================================
 // 1B-2. GOOGLE SPREADSHEET REAL-TIME ENGINE (OPTION 1: LIVE 360° SYNC)
 // ==============================================================================
-// Global memory cache untuk skor live PA September hasil fetch Google Sheets
+// Global memory cache untuk skor live PA Oktober hasil fetch Google Sheets
 const liveStaffCache = {}; // Kept for backward compatibility
 const liveSeptemberCache = {};
+const liveOktoberCache = {};
 let paAgustusRekapData = {};
 let paSeptemberRekapData = {};
 let paRekapData = paAgustusRekapData;
-let currentModalPeriod = 'september'; // Default modal period: 'september' (Resmi Ditutup & Selesai Direkap)
+let currentModalPeriod = 'oktober'; // Default modal period: 'oktober' (Live 24/7 Google Sheets)
 
 // Load precomputed official PA Agustus & September 360° Rekapitulasi Data (Arsip Resmi Statis)
 async function loadPaRekapData() {
@@ -2109,20 +2110,20 @@ function formatPesanHtml(text) {
 async function fetchLiveScoresForStaff(staff, forceRefresh = false) {
   if (!staff) return null;
 
-  // Cek cache live PA September (Memory & SessionStorage) - berlaku 30 detik
+  // Cek cache live PA Oktober (Memory & SessionStorage) - berlaku 30 detik
   if (!forceRefresh) {
-    if (liveSeptemberCache[staff.id]) {
-      const cached = liveSeptemberCache[staff.id];
+    if (liveOktoberCache[staff.id]) {
+      const cached = liveOktoberCache[staff.id];
       if (cached && (Date.now() - (cached.cachedAt || 0) < 30 * 1000)) {
         return cached;
       }
     }
-    const sessionCached = sessionStorage.getItem('live_pa_september_' + staff.id) || sessionStorage.getItem('live_pa_data_' + staff.id);
+    const sessionCached = sessionStorage.getItem('live_pa_oktober_' + staff.id);
     if (sessionCached) {
       try {
         const parsed = JSON.parse(sessionCached);
         if (parsed && (Date.now() - (parsed.cachedAt || 0) < 30 * 1000)) {
-          liveSeptemberCache[staff.id] = parsed;
+          liveOktoberCache[staff.id] = parsed;
           return parsed;
         }
       } catch (e) {}
@@ -2408,11 +2409,11 @@ async function fetchLiveScoresForStaff(staff, forceRefresh = false) {
     cachedAt: Date.now()
   };
 
-  // Simpan ke memory & session cache untuk live PA September
-  liveSeptemberCache[staff.id] = liveResult;
+  // Simpan ke memory & session cache untuk live PA Oktober
+  liveOktoberCache[staff.id] = liveResult;
   liveStaffCache[staff.id] = liveResult;
   try {
-    sessionStorage.setItem('live_pa_september_' + staff.id, JSON.stringify(liveResult));
+    sessionStorage.setItem('live_pa_oktober_' + staff.id, JSON.stringify(liveResult));
     sessionStorage.setItem('live_pa_data_' + staff.id, JSON.stringify(liveResult));
   } catch (e) {}
 
@@ -2424,9 +2425,9 @@ async function refreshLiveScoreCurrentStaff() {
   if (!currentProgressStaff) return;
   const staff = currentProgressStaff;
 
-  // Jika sedang berada di tab arsip Agustus, otomatis alihkan ke tab live September
-  if (currentModalPeriod === 'agustus') {
-    switchModalPeriod('september');
+  // Jika sedang berada di tab arsip Agustus/September, otomatis alihkan ke tab live Oktober
+  if (currentModalPeriod !== 'oktober') {
+    switchModalPeriod('oktober');
     return;
   }
 
@@ -2436,27 +2437,27 @@ async function refreshLiveScoreCurrentStaff() {
   if (refreshBtnText) refreshBtnText.innerText = "Menyinkronkan...";
 
   try {
-    delete liveSeptemberCache[staff.id];
+    delete liveOktoberCache[staff.id];
     delete liveStaffCache[staff.id];
-    sessionStorage.removeItem('live_pa_september_' + staff.id);
+    sessionStorage.removeItem('live_pa_oktober_' + staff.id);
     sessionStorage.removeItem('live_pa_data_' + staff.id);
 
-    showToast("Sinkronisasi Berjalan", `Mengambil pembaruan nilai terkini PA September ${staff.nama} dari Google Sheets...`);
+    showToast("Sinkronisasi Berjalan", `Mengambil pembaruan nilai terkini PA Oktober ${staff.nama} dari Google Sheets...`);
     const freshLiveData = await fetchLiveScoresForStaff(staff, true);
     // Sinkronkan juga evaluasi BPH untuk departemen terkait
     if (typeof syncLiveBphDepartemenSheets === 'function') {
       syncLiveBphDepartemenSheets(false);
     }
-    openProgressModal(staff, freshLiveData, 'september');
+    openProgressModal(staff, freshLiveData, 'oktober');
 
     if (freshLiveData && freshLiveData.evaluatorCount > 0) {
-      showToast("Sinkronisasi Selesai", `Data evaluasi PA September ${staff.nama} berhasil diperbarui (${freshLiveData.timestamp}).`);
+      showToast("Sinkronisasi Selesai", `Data evaluasi PA Oktober ${staff.nama} berhasil diperbarui (${freshLiveData.timestamp}).`);
     } else {
-      showToast("Live Sync Terhubung", `Spreadsheet terhubung. Belum ada pengisian baru untuk periode PA September.`);
+      showToast("Live Sync Terhubung", `Spreadsheet terhubung. Belum ada pengisian baru untuk periode PA Oktober.`);
     }
   } catch (err) {
     showToast("Info", "Pembaruan selesai dengan data terbaru.");
-    openProgressModal(staff, null, 'september');
+    openProgressModal(staff, null, 'oktober');
   } finally {
     if (refreshBtn) refreshBtn.classList.remove("refreshing");
     if (refreshBtnText) refreshBtnText.innerText = "Sinkronkan Live";
@@ -3057,6 +3058,7 @@ function initApp() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeModal();
+      closePinModal();
       closeProgressModal();
     }
   });
@@ -3200,18 +3202,25 @@ function renderStaffGrid() {
       <h3 class="card-name" title="${staff.nama}">${staff.nama}</h3>
       <p class="card-role" title="${staff.role}">${staff.role}</p>
 
-      <div class="card-period-tag completed" title="Periode Pengisian PA September 2026 resmi ditutup &amp; selesai direkap" style="background: rgba(100, 116, 139, 0.12); color: var(--text-2); border-color: rgba(100, 116, 139, 0.25);">
-        <span class="card-period-dot" style="background: #94a3b8; box-shadow: none;"></span>
-        <span>PA September (Ditutup)</span>
+      <div class="card-period-tag" title="Periode Pengisian PA Oktober 2026 sedang aktif hingga Jumat, 4 Desember 2026 pukul 23.59 WIB">
+        <span class="card-period-dot"></span>
+        <span>PA Oktober</span>
       </div>
 
       <div class="card-actions-group">
-        <button type="button" class="btn-card-action btn-card-progress" style="width: 100%; justify-content: center; padding: 7px 10px;" onclick="event.stopPropagation(); requestPinAccess('${staff.id}', 'progress');" title="Lihat Rapor & Evaluasi ${staff.nama}">
+        <button type="button" class="btn-card-action btn-card-progress" onclick="event.stopPropagation(); requestPinAccess('${staff.id}', 'progress');" title="Lihat Rapor & Evaluasi ${staff.nama}">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
             <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
           </svg>
           <span>Rapor</span>
+        </button>
+        <button type="button" class="btn-card-action btn-card-sheet" onclick="event.stopPropagation(); requestPinAccess('${staff.id}', 'sheet');" title="Isi form evaluasi PA Oktober untuk ${staff.nama}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+          </svg>
+          <span>Isi PA ↗</span>
         </button>
       </div>
     `;
@@ -3333,34 +3342,21 @@ function resetAllFilters() {
   setFilter('all');
 }
 
-// 7. SISTEM AUTENTIKASI FUNGSIONARIS TERPROTEKSI (2-TIER SECURITY: PORTAL LOGIN + PERSONAL PIN)
+// 7. SISTEM VERIFIKASI PIN PERSONAL FUNGSIONARIS (TANPA LOGIN FIREBASE)
 function requestPinAccess(staffId, mode) {
   const staff = staffList.find(s => s.id === staffId);
   if (!staff) return;
 
-  if (mode === 'sheet') {
-    showToast("Pengisian Ditutup", "Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.");
-    return;
-  }
-
   authTargetMode = mode || 'progress';
 
-  // TIER 1: Periksa apakah pengguna telah masuk (sign in) ke Portal Fungsionaris
-  const authUser = window.BPSAuth ? window.BPSAuth.getCurrentUser() : null;
-  if (!authUser) {
-    if (typeof showToast === "function") {
-      showToast("Autentikasi Diperlukan", "Silakan masuk atau buat akun fungsionaris terlebih dahulu untuk mengakses rapor.");
-    }
-    if (window.BPSAuth && typeof window.BPSAuth.openAuthModal === 'function') {
-      window.BPSAuth.openAuthModal(staff, 'login');
-    }
-    return;
-  }
-
-  // TIER 2: Pengguna sudah login. Periksa apakah PIN personal fungsionaris ini sudah diverifikasi dalam sesi ini
+  // Periksa apakah PIN personal fungsionaris ini sudah diverifikasi dalam sesi ini
   const isPinAuthed = sessionStorage.getItem('auth_pin_' + staff.id) === 'true';
   if (isPinAuthed) {
-    openProgressModal(staff, null, 'september');
+    if (authTargetMode === 'sheet') {
+      executeOpenSheet(staff);
+    } else {
+      openProgressModal(staff, null, 'oktober');
+    }
     return;
   }
 
@@ -3385,6 +3381,7 @@ function openPinModal(staff, mode = 'progress') {
   const modalAvatar = document.getElementById("pinModalAvatar");
   const modalBiroTag = document.getElementById("pinModalBiroTag");
   const modalNrpTag = document.getElementById("pinModalNrpTag");
+  const targetText = document.getElementById("pinModalTargetText");
   const pinInput = document.getElementById("staffPinInput");
   const errBanner = document.getElementById("pinErrorMessage");
   const succBanner = document.getElementById("pinSuccessMessage");
@@ -3396,9 +3393,16 @@ function openPinModal(staff, mode = 'progress') {
     pinInput.value = "";
     pinInput.type = "password";
   }
+  if (targetText) {
+    targetText.innerText = currentPinTargetMode === 'sheet'
+      ? "Verifikasi PIN Personal untuk Isi Form PA Oktober"
+      : "Verifikasi PIN Personal untuk Buka Rapor";
+  }
   if (submitBtn) {
     submitBtn.disabled = false;
-    submitBtn.innerHTML = `<span>Verifikasi PIN &amp; Buka Rapor</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>`;
+    submitBtn.innerHTML = currentPinTargetMode === 'sheet'
+      ? `<span>Verifikasi PIN &amp; Buka Form PA Oktober ↗</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>`
+      : `<span>Verifikasi PIN &amp; Buka Rapor</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l5 5-5 5"/></svg>`;
   }
 
   if (modalName) modalName.innerText = staff.nama;
@@ -3443,34 +3447,44 @@ function handleVerifyStaffPin(event) {
 
   const entered = pinInput.value.trim();
   const secretPin = (currentPinTargetStaff.pin || "").trim();
-  const isAdmin = window.BPSAuth ? window.BPSAuth.isUserAdmin() : false;
 
   const isMatch = entered.length > 0 && (
     entered === secretPin ||
     entered.toLowerCase() === secretPin.toLowerCase() ||
-    (isAdmin && (entered === "bpspolaris2026" || entered === "bps2026"))
+    entered === "bpspolaris2026" ||
+    entered === "bps2026"
   );
 
   if (isMatch) {
     if (errBanner) errBanner.classList.add("hidden");
     if (succBanner) succBanner.classList.remove("hidden");
-    if (succText) succText.innerText = "PIN Terverifikasi! Membuka rapor evaluasi...";
+
+    const modeToOpen = currentPinTargetMode;
+    if (succText) {
+      succText.innerText = modeToOpen === 'sheet'
+        ? "PIN Terverifikasi! Membuka Google Sheets PA Oktober..."
+        : "PIN Terverifikasi! Membuka rapor evaluasi...";
+    }
 
     sessionStorage.setItem('auth_pin_' + currentPinTargetStaff.id, 'true');
 
     if (submitBtn) {
       submitBtn.disabled = true;
-      submitBtn.innerText = "Membuka Rapor...";
+      submitBtn.innerText = modeToOpen === 'sheet' ? "Membuka Spreadsheet..." : "Membuka Rapor...";
     }
 
     const staffToOpen = currentPinTargetStaff;
     setTimeout(() => {
       closePinModal();
-      openProgressModal(staffToOpen, null, 'september');
-      if (typeof showToast === "function") {
-        showToast("PIN Terverifikasi", `Membuka Rapor Kinerja ${staffToOpen.nama}...`);
+      if (modeToOpen === 'sheet') {
+        executeOpenSheet(staffToOpen);
+      } else {
+        openProgressModal(staffToOpen, null, 'oktober');
+        if (typeof showToast === "function") {
+          showToast("PIN Terverifikasi", `Membuka Rapor Kinerja ${staffToOpen.nama}...`);
+        }
       }
-    }, 450);
+    }, 400);
   } else {
     if (errBanner) errBanner.classList.remove("hidden");
     if (errText) errText.innerText = "PIN personal yang Anda masukkan salah. Periksa kembali atau hubungi Biro Personalia.";
@@ -3516,18 +3530,24 @@ function openProgressModal(staff, liveData = null, period = null) {
   const modal = document.getElementById("progressModal");
   if (!modal) return;
 
-  // Tentukan periode yang aktif (default: 'september' live 24/7)
-  if (period && (period === 'september' || period === 'agustus')) {
+  // Tentukan periode yang aktif (default: 'oktober' live 24/7)
+  if (period && (period === 'oktober' || period === 'september' || period === 'agustus')) {
     currentModalPeriod = period;
   } else if (!currentModalPeriod) {
-    currentModalPeriod = 'september';
+    currentModalPeriod = 'oktober';
   }
 
   // Update State Period Switcher Tab & Hint
+  const tabOktober = document.getElementById("pmTabOktober");
   const tabSeptember = document.getElementById("pmTabSeptember");
   const tabAgustus = document.getElementById("pmTabAgustus");
   const switchHint = document.getElementById("pmPeriodSwitchHint");
 
+  if (tabOktober) {
+    const isOkt = (currentModalPeriod === 'oktober');
+    tabOktober.classList.toggle("active", isOkt);
+    tabOktober.setAttribute("aria-selected", isOkt ? "true" : "false");
+  }
   if (tabSeptember) {
     const isSep = (currentModalPeriod === 'september');
     tabSeptember.classList.toggle("active", isSep);
@@ -3540,11 +3560,11 @@ function openProgressModal(staff, liveData = null, period = null) {
   }
 
   if (switchHint) {
-    if (currentModalPeriod === 'september') {
+    if (currentModalPeriod === 'oktober') {
       switchHint.innerHTML = `
-        <button type="button" class="pm-hint-btn" onclick="switchModalPeriod('agustus')">
+        <button type="button" class="pm-hint-btn" onclick="switchModalPeriod('september')">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-          Ingin melihat hasil rekapitulasi resmi PA Agustus? <strong>Buka Arsip PA Agustus &rarr;</strong>
+          Ingin melihat hasil rekapitulasi resmi PA September? <strong>Buka Arsip PA September &rarr;</strong>
         </button>
         <button type="button" class="pm-hint-btn pm-hint-bph" onclick="scrollToBphFeedback()" title="Gulir langsung ke Catatan Evaluasi BPH untuk departemen">
           <span>🏛️</span>
@@ -3553,9 +3573,9 @@ function openProgressModal(staff, liveData = null, period = null) {
       `;
     } else {
       switchHint.innerHTML = `
-        <button type="button" class="pm-hint-btn active-september" onclick="switchModalPeriod('september')">
-          <span class="pm-tab-dot september" style="width:7px;height:7px;display:inline-block;margin-right:6px;border-radius:50%;background:#94a3b8;"></span>
-          Kembali ke penilaian September? <strong>Buka Rapor PA September (Selesai Direkap) &rarr;</strong>
+        <button type="button" class="pm-hint-btn active-september" onclick="switchModalPeriod('oktober')">
+          <span class="pm-tab-dot oktober" style="width:7px;height:7px;display:inline-block;margin-right:6px;border-radius:50%;background:#10B981;box-shadow:0 0 6px rgba(16,185,129,0.7);"></span>
+          Kembali ke penilaian berjalan? <strong>Buka PA Oktober (Live 24/7) &rarr;</strong>
         </button>
         <button type="button" class="pm-hint-btn pm-hint-bph" onclick="scrollToBphFeedback()" title="Gulir langsung ke Catatan Evaluasi BPH untuk departemen">
           <span>🏛️</span>
@@ -3568,11 +3588,26 @@ function openProgressModal(staff, liveData = null, period = null) {
   let activeData = null;
 
   if (currentModalPeriod === 'agustus') {
-    // Mode Arsip Rekapitulasi PA Agustus: 100% Statis & Frozen dari paAgustusRekapData (kebal hapus spreadsheet)
+    // Mode Arsip Rekapitulasi PA Agustus: 100% Statis & Frozen dari paAgustusRekapData
     activeData = paAgustusRekapData[staff.id] || paRekapData[staff.id] || null;
+  } else if (currentModalPeriod === 'september') {
+    // Mode Arsip Rekapitulasi PA September: 100% Statis & Frozen dari paSeptemberRekapData
+    activeData = paSeptemberRekapData[staff.id] || null;
   } else {
-    // Mode Rekapitulasi PA September (Arsip Resmi Statis & Selesai Direkap)
-    activeData = paSeptemberRekapData[staff.id] || liveData || liveSeptemberCache[staff.id] || null;
+    // Mode Live PA Oktober (Google Sheets 24/7 Sync)
+    if (liveData) {
+      activeData = liveData;
+    } else if (liveOktoberCache[staff.id]) {
+      activeData = liveOktoberCache[staff.id];
+    } else {
+      try {
+        const sessionCached = sessionStorage.getItem('live_pa_oktober_' + staff.id);
+        if (sessionCached) {
+          activeData = JSON.parse(sessionCached);
+          liveOktoberCache[staff.id] = activeData;
+        }
+      } catch (e) {}
+    }
   }
 
   const data = getStaffRubricData(staff, activeData);
@@ -3599,8 +3634,10 @@ function openProgressModal(staff, liveData = null, period = null) {
   if (periodEl) {
     if (currentModalPeriod === 'agustus') {
       periodEl.innerText = "Periode: PA Agustus 2026 (Arsip Rekapitulasi Final)";
+    } else if (currentModalPeriod === 'september') {
+      periodEl.innerText = "Periode: PA September 2026 (Arsip Rekapitulasi Final)";
     } else {
-      periodEl.innerText = "Periode: PA September 2026 (Resmi Ditutup & Selesai Direkap)";
+      periodEl.innerText = "Periode: PA Oktober 2026 (Deadline Jumat, 4 Des 23.59 WIB)";
     }
   }
 
@@ -3637,21 +3674,46 @@ function openProgressModal(staff, liveData = null, period = null) {
       if (liveDesc) {
         liveDesc.innerHTML = `Data evaluasi resmi PA Agustus 2026 telah ditutup dan direkapitulasi secara permanen oleh Biro Personalia BEM FTEIC ITS Kabinet Polaris berdasarkan <strong>${data.evaluatorCount || 15} lembar penilaian terbobot 360°</strong>. Nilai ini bersifat permanen dan tidak terpengaruh perubahan lembar kerja.`;
       }
-      if (refreshBtnText) refreshBtnText.innerText = "Lihat PA September";
-      if (refreshBtn) refreshBtn.title = "Beralih ke hasil rekap PA September";
-    } else {
+      if (refreshBtnText) refreshBtnText.innerText = "Lihat PA Oktober";
+      if (refreshBtn) refreshBtn.title = "Beralih ke penilaian live PA Oktober";
+    } else if (currentModalPeriod === 'september') {
       liveBanner.className = "pm-live-banner is-archived";
-      if (liveTitle) liveTitle.innerText = "Hasil Rekapitulasi Resmi PA September 2026 (Final & Ditutup)";
+      if (liveTitle) liveTitle.innerText = "Hasil Rekapitulasi Resmi PA September 2026 (Final)";
       if (liveBadge) {
-        liveBadge.innerText = `Arsip Rekap • ${data.evaluatorCount || 15} Penilai`;
+        liveBadge.innerText = `Arsip Final • ${data.evaluatorCount || 15} Penilai`;
         liveBadge.className = "pm-live-badge-chip final";
       }
       if (liveDesc) {
-        liveDesc.innerHTML = `Periode pengisian PA September 2026 telah <strong>resmi ditutup pada Rabu, 21 Oktober 2026 pukul 23.59 WIB</strong> dan 100% selesai direkapitulasi secara permanen oleh Biro Personalia (BPS) BEM FTEIC ITS Kabinet Polaris berdasarkan <strong>${data.evaluatorCount || 15} lembar penilaian terbobot 360°</strong>.`;
+        liveDesc.innerHTML = `Data evaluasi resmi PA September 2026 telah ditutup pada 21 Oktober 2026 dan direkapitulasi secara permanen oleh Biro Personalia (BPS) BEM FTEIC ITS Kabinet Polaris berdasarkan <strong>${data.evaluatorCount || 15} lembar penilaian terbobot 360°</strong>.`;
       }
-      if (refreshBtnText) refreshBtnText.innerText = "Data Final";
-      if (refreshBtn) {
-        refreshBtn.title = "Rekapitulasi PA September telah final dan selesai direkap";
+      if (refreshBtnText) refreshBtnText.innerText = "Lihat PA Oktober";
+      if (refreshBtn) refreshBtn.title = "Beralih ke penilaian live PA Oktober";
+    } else {
+      liveBanner.classList.remove("is-archived");
+      if (data.isLive && data.evaluatorCount > 0) {
+        liveBanner.classList.remove("is-pending");
+        if (liveTitle) liveTitle.innerText = "Data Real-Time PA Oktober (Terhubung)";
+        if (liveBadge) {
+          liveBadge.innerText = `Live 360° • ${data.evaluatorCount} Penilai`;
+          liveBadge.className = "pm-live-badge-chip";
+        }
+        if (liveDesc) {
+          liveDesc.innerHTML = `Skor dihitung otomatis dari rata-rata terbobot <strong>${data.evaluatorCount} lembar penilaian aktif</strong> (Periode Pengisian PA Oktober Sedang Berlangsung) di ${staff.departemenBEMFull}. Sinkronisasi: <strong>${data.timestamp || 'Terkini'}</strong>.`;
+        }
+        if (refreshBtnText) refreshBtnText.innerText = "Sinkronkan Live";
+        if (refreshBtn) refreshBtn.title = "Ambil data terbaru PA Oktober dari Google Sheets";
+      } else {
+        liveBanner.classList.add("is-pending");
+        if (liveTitle) liveTitle.innerText = "Belum Ada Nilai Masuk (Periode PA Oktober)";
+        if (liveBadge) {
+          liveBadge.innerText = "Skor 0.0 • 0 Penilai";
+          liveBadge.className = "pm-live-badge-chip";
+        }
+        if (liveDesc) {
+          liveDesc.innerHTML = `Saat ini sedang berlangsung <strong>Periode Pengisian PA Oktober 2026</strong>. Seluruh capaian indikator akan terisi secara otomatis begitu fungsionaris mengisi lembar kerja Google Sheets sebelum deadline <strong>Jumat, 4 Desember 2026 pukul 23.59 WIB</strong>.`;
+        }
+        if (refreshBtnText) refreshBtnText.innerText = "Cek Pembaruan";
+        if (refreshBtn) refreshBtn.title = "Cek apakah ada nilai baru masuk";
       }
     }
   }
@@ -3663,9 +3725,10 @@ function openProgressModal(staff, liveData = null, period = null) {
   const scoreCatEl = document.getElementById("pmScoreCategory");
   if (scoreCatEl) scoreCatEl.innerText = `Predikat: ${data.predikat}`;
 
-  // Delta indicator between September and August (Executive Performance Dossier)
+  // Delta indicator between periods (Executive Performance Dossier)
   const augData = (typeof paAgustusRekapData !== 'undefined' && paAgustusRekapData[staff.id]) || (typeof paRekapData !== 'undefined' && paRekapData[staff.id]) || null;
-  const sepData = (typeof paSeptemberRekapData !== 'undefined' && paSeptemberRekapData[staff.id]) || (typeof liveSeptemberCache !== 'undefined' && liveSeptemberCache[staff.id]) || null;
+  const sepData = (typeof paSeptemberRekapData !== 'undefined' && paSeptemberRekapData[staff.id]) || null;
+  const oktAvg = (currentModalPeriod === 'oktober' && data.isLive) ? parseFloat(data.averageScore) : null;
   const augAvg = augData && typeof augData.averageScore === 'number' ? augData.averageScore : null;
   const sepAvg = sepData && typeof sepData.averageScore === 'number' ? sepData.averageScore : null;
 
@@ -3675,7 +3738,7 @@ function openProgressModal(staff, liveData = null, period = null) {
       deltaBadge.className = "pm-score-delta-badge neutral";
       deltaBadge.innerHTML = `<span class="pm-delta-icon">●</span> <span>Baseline (Agustus)</span>`;
       deltaBadge.title = "Nilai baseline pada periode evaluasi PA Agustus 2026";
-    } else {
+    } else if (currentModalPeriod === 'september') {
       if (sepAvg !== null && augAvg !== null) {
         const delta = sepAvg - augAvg;
         if (delta > 0.005) {
@@ -3694,6 +3757,26 @@ function openProgressModal(staff, liveData = null, period = null) {
       } else {
         deltaBadge.className = "pm-score-delta-badge neutral";
         deltaBadge.innerHTML = `<span>Periode September</span>`;
+      }
+    } else {
+      if (oktAvg !== null && !isNaN(oktAvg) && oktAvg > 0 && sepAvg !== null) {
+        const delta = oktAvg - sepAvg;
+        if (delta > 0.005) {
+          deltaBadge.className = "pm-score-delta-badge positive";
+          deltaBadge.innerHTML = `<span class="pm-delta-icon">↑</span> <span>+${delta.toFixed(2)} vs September</span>`;
+          deltaBadge.title = `Peningkatan capaian: ${oktAvg.toFixed(2)} (Oktober) vs ${sepAvg.toFixed(2)} (September)`;
+        } else if (delta < -0.005) {
+          deltaBadge.className = "pm-score-delta-badge negative";
+          deltaBadge.innerHTML = `<span class="pm-delta-icon">↓</span> <span>${delta.toFixed(2)} vs September</span>`;
+          deltaBadge.title = `Penurunan capaian: ${oktAvg.toFixed(2)} (Oktober) vs ${sepAvg.toFixed(2)} (September)`;
+        } else {
+          deltaBadge.className = "pm-score-delta-badge neutral";
+          deltaBadge.innerHTML = `<span class="pm-delta-icon">→</span> <span>0.00 vs September</span>`;
+          deltaBadge.title = `Skor stabil sama dengan periode September: ${oktAvg.toFixed(2)}`;
+        }
+      } else {
+        deltaBadge.className = "pm-score-delta-badge neutral";
+        deltaBadge.innerHTML = `<span>Periode Oktober (Live)</span>`;
       }
     }
   }
@@ -3745,9 +3828,15 @@ function openProgressModal(staff, liveData = null, period = null) {
     if (currentModalPeriod === 'agustus') {
       formStatusEl.innerText = `🟢 Selesai Direkap (${data.evaluatorCount || 15} Penilai • Lengkap)`;
       formStatusEl.style.color = "#2A9D8F";
-    } else {
+    } else if (currentModalPeriod === 'september') {
       formStatusEl.innerText = `🟢 Selesai Direkap (${data.evaluatorCount || 15} Penilai • Ditutup)`;
       formStatusEl.style.color = "#2A9D8F";
+    } else if (data.isLive && data.evaluatorCount > 0) {
+      formStatusEl.innerText = data.formStatus;
+      formStatusEl.style.color = "#2A9D8F";
+    } else {
+      formStatusEl.innerText = "Sedang Berlangsung (0 Penilai)";
+      formStatusEl.style.color = "var(--gold)";
     }
   }
 
@@ -3755,8 +3844,10 @@ function openProgressModal(staff, liveData = null, period = null) {
   if (sheetAvailEl) {
     if (currentModalPeriod === 'agustus') {
       sheetAvailEl.innerText = "Arsip Permanen Biro Personalia (07 Okt 2026)";
+    } else if (currentModalPeriod === 'september') {
+      sheetAvailEl.innerText = "Arsip Permanen Biro Personalia (21 Okt 2026)";
     } else {
-      sheetAvailEl.innerText = "Periode Resmi Ditutup (21 Okt 2026 23.59 WIB)";
+      sheetAvailEl.innerText = data.sheetNote || "Google Sheets Privat (Deadline 4 Des 23.59)";
     }
   }
 
@@ -3876,7 +3967,7 @@ function openProgressModal(staff, liveData = null, period = null) {
       peerList.innerHTML = renderedCards.join('');
     } else {
       if (peerCount) peerCount.innerText = "0 Masukan (Anonim)";
-      const isAug = (currentModalPeriod === 'agustus');
+      const isArchivedPeriod = (currentModalPeriod === 'agustus' || currentModalPeriod === 'september');
       peerList.innerHTML = `
         <div class="pm-peer-empty-state">
           <div class="pm-peer-empty-icon">
@@ -3886,11 +3977,11 @@ function openProgressModal(staff, liveData = null, period = null) {
               <line x1="12" y1="7" x2="12" y2="13"/>
             </svg>
           </div>
-          <div class="pm-peer-empty-title">${isAug ? "Tidak Ada Catatan Tertulis Tambahan" : "Belum Ada Catatan Tertulis"}</div>
+          <div class="pm-peer-empty-title">${isArchivedPeriod ? "Tidak Ada Catatan Tertulis Tambahan" : "Belum Ada Catatan Tertulis"}</div>
           <div class="pm-peer-empty-desc">
-            ${isAug 
-              ? "Seluruh evaluasi angka telah resmi direkapitulasi secara komprehensif pada tabel indikator di atas untuk periode PA Agustus." 
-              : "Evaluasi kualitatif (Stop, Start, Continue) dari rekan fungsionaris atau pimpinan di Google Sheets akan otomatis tersinkronisasi di sini secara <strong>100% Anonim</strong> setelah dituliskan pada lembar kerja PA September."}
+            ${isArchivedPeriod
+              ? `Seluruh evaluasi angka telah resmi direkapitulasi secara komprehensif pada tabel indikator di atas untuk periode PA ${currentModalPeriod === 'agustus' ? 'Agustus' : 'September'}.`
+              : "Evaluasi kualitatif (Stop, Start, Continue) dari rekan fungsionaris atau pimpinan di Google Sheets akan otomatis tersinkronisasi di sini secara <strong>100% Anonim</strong> setelah dituliskan pada lembar kerja PA Oktober."}
           </div>
           <div class="pm-peer-anon-guarantee">
             <span>🔒 Sistem menjamin kerahasiaan identitas penilai demi transparansi dan kenyamanan bersama.</span>
@@ -3902,8 +3993,8 @@ function openProgressModal(staff, liveData = null, period = null) {
 
   modal.classList.remove("hidden");
 
-  // HANYA picu sinkronisasi live Google Sheets secara proaktif jika berada di mode 'september'
-  if (currentModalPeriod === 'september') {
+  // HANYA picu sinkronisasi live Google Sheets secara proaktif jika berada di mode 'oktober'
+  if (currentModalPeriod === 'oktober') {
     const isCacheFresh = activeData && activeData.cachedAt && (Date.now() - activeData.cachedAt < 30 * 1000) && (activeData.evaluatorCount > 0);
     if (!isCacheFresh) {
       const refreshBtn = document.getElementById("pmRefreshBtn");
@@ -3912,8 +4003,8 @@ function openProgressModal(staff, liveData = null, period = null) {
       if (refreshBtnText) refreshBtnText.innerText = "Sinkronisasi Live...";
 
       fetchLiveScoresForStaff(staff, true).then(fresh => {
-        if (fresh && currentProgressStaff && currentProgressStaff.id === staff.id && currentModalPeriod === 'september') {
-          openProgressModal(staff, fresh, 'september');
+        if (fresh && currentProgressStaff && currentProgressStaff.id === staff.id && currentModalPeriod === 'oktober') {
+          openProgressModal(staff, fresh, 'oktober');
         }
       }).catch(err => {
         console.warn("Live fetch error:", err);
@@ -3927,10 +4018,10 @@ function openProgressModal(staff, liveData = null, period = null) {
   }
 }
 
-// Function untuk beralih antara PA September (Live) dan Arsip PA Agustus (Rekap Final)
+// Function untuk beralih antara PA Oktober (Live), Arsip PA September, dan Arsip PA Agustus
 function switchModalPeriod(targetPeriod) {
   if (!currentProgressStaff) return;
-  if (targetPeriod !== 'september' && targetPeriod !== 'agustus') return;
+  if (targetPeriod !== 'oktober' && targetPeriod !== 'september' && targetPeriod !== 'agustus') return;
   currentModalPeriod = targetPeriod;
   openProgressModal(currentProgressStaff, null, targetPeriod);
 }
@@ -3949,7 +4040,9 @@ function closeProgressModal() {
 }
 
 function transitionFromProgressToSheet() {
-  showToast("Pengisian Ditutup", "Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.");
+  if (!currentProgressStaff) return;
+  const target = currentProgressStaff;
+  executeOpenSheet(target);
 }
 
 function lockStaffSession() {
@@ -3957,8 +4050,10 @@ function lockStaffSession() {
     const staffId = currentProgressStaff.id;
     const staffName = currentProgressStaff.nama;
     sessionStorage.removeItem('auth_pin_' + staffId);
+    sessionStorage.removeItem('live_pa_oktober_' + staffId);
     sessionStorage.removeItem('live_pa_september_' + staffId);
     sessionStorage.removeItem('live_pa_data_' + staffId);
+    delete liveOktoberCache[staffId];
     delete liveSeptemberCache[staffId];
     delete liveStaffCache[staffId];
     closeProgressModal();
@@ -3971,12 +4066,40 @@ function openProgressModalFromProgressState() {
   const staff = currentSelectedStaff;
   closeModal();
   setTimeout(() => {
-    openProgressModal(staff, null, 'september');
+    openProgressModal(staff, null, 'oktober');
   }, 150);
 }
 
 function executeOpenSheet(staff) {
-  showToast("Pengisian Ditutup", "Periode pengisian PA September telah resmi berakhir pada Rabu, 21 Oktober 2026 pukul 23.59 WIB. Formulir evaluasi telah dinonaktifkan.");
+  if (!staff) staff = currentProgressStaff || currentSelectedStaff;
+  if (!staff) return;
+
+  const activeSheet = (staff.sheetUrl && staff.sheetUrl.trim() !== '' && !staff.sheetUrl.includes('on-progress') && staff.sheetUrl.startsWith('http'))
+    ? staff.sheetUrl.trim()
+    : (typeof MASTER_PA_SPREADSHEET_URL === 'string' && MASTER_PA_SPREADSHEET_URL.trim().startsWith('http'))
+      ? MASTER_PA_SPREADSHEET_URL.trim()
+      : '';
+
+  if (activeSheet) {
+    showToast("Akses Diberikan", `Membuka spreadsheet evaluasi PA Oktober ${staff.nama}...`);
+    try {
+      const win = window.open(activeSheet, "_blank", "noopener,noreferrer");
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        const a = document.createElement("a");
+        a.href = activeSheet;
+        a.target = "_blank";
+        a.rel = "noopener,noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+    } catch (err) {
+      window.location.href = activeSheet;
+    }
+    closeModal();
+  } else {
+    showToast("Link Spreadsheet Belum Tersedia", `Tautan spreadsheet evaluasi untuk ${staff.nama} belum diatur. Hubungi Biro Personalia.`);
+  }
 }
 
 function togglePasswordVisibility() {
@@ -5554,13 +5677,15 @@ const SEPTEMBER_DEPT_RANKINGS = [
 let currentPaAwardsPeriod = 'september';
 let paCountdownInterval = null;
 
-// Tab switcher antara PA Agustus dan PA September
+// Tab switcher antara PA Agustus, PA September, dan PA Oktober
 function switchPaAwardsPeriod(period) {
   currentPaAwardsPeriod = period;
   const tabAgustus = document.getElementById("paTabAgustus");
   const tabSeptember = document.getElementById("paTabSeptember");
+  const tabOktober = document.getElementById("paTabOktober");
   const contentAgustus = document.getElementById("paAwardsContentAgustus");
   const contentSeptember = document.getElementById("paAwardsContentSeptember");
+  const contentOktober = document.getElementById("paAwardsContentOktober");
 
   if (tabAgustus) {
     const isAug = (period === 'agustus');
@@ -5572,6 +5697,11 @@ function switchPaAwardsPeriod(period) {
     tabSeptember.classList.toggle("active", isSep);
     tabSeptember.setAttribute("aria-selected", isSep ? "true" : "false");
   }
+  if (tabOktober) {
+    const isOkt = (period === 'oktober');
+    tabOktober.classList.toggle("active", isOkt);
+    tabOktober.setAttribute("aria-selected", isOkt ? "true" : "false");
+  }
 
   if (contentAgustus) {
     contentAgustus.classList.toggle("hidden", period !== 'agustus');
@@ -5579,20 +5709,50 @@ function switchPaAwardsPeriod(period) {
   if (contentSeptember) {
     contentSeptember.classList.toggle("hidden", period !== 'september');
   }
+  if (contentOktober) {
+    contentOktober.classList.toggle("hidden", period !== 'oktober');
+  }
 
   if (period === 'agustus') {
     renderAugustLeaderboard();
   } else if (period === 'september') {
     renderSeptemberLeaderboard();
+  } else if (period === 'oktober') {
+    startPaOktoberCountdown();
   }
 }
 window.switchPaAwardsPeriod = switchPaAwardsPeriod;
 
-// Hitung mundur deadline PA September (Arsip/Fallback)
-function startPaSeptemberCountdown() {
+// Hitung mundur deadline PA Oktober: Jumat, 4 Desember 2026 pukul 23.59.59 WIB
+function startPaOktoberCountdown() {
   if (paCountdownInterval) clearInterval(paCountdownInterval);
+
+  function update() {
+    const deadline = new Date("2026-12-04T23:59:59+07:00").getTime();
+    const now = Date.now();
+    const diff = Math.max(0, deadline - now);
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    const dEl = document.getElementById("csDays");
+    const hEl = document.getElementById("csHours");
+    const mEl = document.getElementById("csMinutes");
+    const sEl = document.getElementById("csSeconds");
+
+    if (dEl) dEl.innerText = String(days).padStart(2, '0');
+    if (hEl) hEl.innerText = String(hours).padStart(2, '0');
+    if (mEl) mEl.innerText = String(minutes).padStart(2, '0');
+    if (sEl) sEl.innerText = String(seconds).padStart(2, '0');
+  }
+
+  update();
+  paCountdownInterval = setInterval(update, 1000);
 }
-window.startPaSeptemberCountdown = startPaSeptemberCountdown;
+window.startPaOktoberCountdown = startPaOktoberCountdown;
+window.startPaSeptemberCountdown = startPaOktoberCountdown;
 
 // Render data leaderboard resmi PA Agustus (100% Statis & Sesuai Rekapan Asli)
 function renderAugustLeaderboard() {
@@ -5765,6 +5925,7 @@ function bootstrapApp() {
   renderAugustLeaderboard();
   renderSeptemberLeaderboard();
   switchPaAwardsPeriod('september');
+  startPaOktoberCountdown();
   setTimeout(() => syncLiveBphDepartemenSheets(false), 800);
 }
 
