@@ -1941,6 +1941,7 @@ async function fetchSheetCsvWithTimeout(sheetId, tabName, timeoutMs = 9000, rang
     clearTimeout(timer);
     if (!resp.ok) return null;
     const text = await resp.text();
+    if (!text || text.trimStart().startsWith('<')) return null;
     return parseCsvRows(text);
   } catch (err) {
     clearTimeout(timer);
@@ -2238,15 +2239,20 @@ async function fetchLiveScoresForStaff(staff, forceRefresh = false) {
 
       // Pencocokan indikator spesifik pada kolom nama indikator (row[1] atau row[0])
       const indCell = cleanTokenStr(row[1] || row[0] || '');
+      if (!indCell) continue;
 
       indicatorList.forEach(ind => {
-        const indNameClean = cleanTokenStr(ind.name);
-        const indKeyClean = cleanTokenStr(ind.key);
+        const candidateNames = [
+          cleanTokenStr(ind.name),
+          cleanTokenStr(ind.key.replace(/_/g, ' ')),
+          ...(Array.isArray(ind.aliases) ? ind.aliases.map(a => cleanTokenStr(String(a).replace(/_/g, ' '))) : [])
+        ].filter(Boolean);
 
-        const isMatch = indCell === indNameClean ||
-                        indCell.startsWith(indNameClean) ||
-                        indCell === indKeyClean ||
-                        (indCell.length > 2 && indNameClean.startsWith(indCell));
+        const isMatch = candidateNames.some(cand =>
+          indCell === cand ||
+          indCell.startsWith(cand) ||
+          (indCell.length > 2 && cand.startsWith(indCell))
+        );
 
         if (isMatch) {
           const rawCell = (row[colIdx] || '').trim().replace(',', '.');
@@ -3993,9 +3999,9 @@ function openProgressModal(staff, liveData = null, period = null) {
 
   modal.classList.remove("hidden");
 
-  // HANYA picu sinkronisasi live Google Sheets secara proaktif jika berada di mode 'oktober'
-  if (currentModalPeriod === 'oktober') {
-    const isCacheFresh = activeData && activeData.cachedAt && (Date.now() - activeData.cachedAt < 30 * 1000) && (activeData.evaluatorCount > 0);
+  // HANYA picu sinkronisasi live Google Sheets secara proaktif jika berada di mode 'oktober' dan bukan hasil re-render dari fetch live
+  if (currentModalPeriod === 'oktober' && !liveData) {
+    const isCacheFresh = activeData && activeData.cachedAt && (Date.now() - activeData.cachedAt < 30 * 1000);
     if (!isCacheFresh) {
       const refreshBtn = document.getElementById("pmRefreshBtn");
       const refreshBtnText = document.getElementById("pmRefreshBtnText");
@@ -4012,7 +4018,7 @@ function openProgressModal(staff, liveData = null, period = null) {
         const rb = document.getElementById("pmRefreshBtn");
         const rbt = document.getElementById("pmRefreshBtnText");
         if (rb) rb.classList.remove("refreshing");
-        if (rbt) rbt.innerText = "Sinkronkan Live";
+        if (rbt && currentModalPeriod === 'oktober') rbt.innerText = "Sinkronkan Live";
       });
     }
   }
@@ -5387,7 +5393,7 @@ function openBphDepartemenModal(deptCode, staffId = null) {
   const openPersonalBtn = document.getElementById("bphDeptOpenPersonalBtn");
 
   if (titleEl) titleEl.innerText = `Catatan & Evaluasi BPH untuk ${deptName}`;
-  if (subEl) subEl.innerText = `Evaluasi Periode PA September 2026 dari Ketua BEM, Sekjen 1, dan Sekjen 2`;
+  if (subEl) subEl.innerText = `Evaluasi Periode PA Oktober 2026 dari Ketua BEM, Sekjen 1, dan Sekjen 2`;
 
   if (openPersonalBtn) {
     if (staff) {
