@@ -2271,6 +2271,52 @@
     <span>⚡ Rapor Fungsionaris</span>
   </button>
 
+  <!-- ── 8C. POPUP UCAPAN TERIMA KASIH KABINET POLARIS 2026 (INITIAL LOAD) ── -->
+  <div id="gratitudeModal" class="modal-overlay gratitude-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="gratitudeModalTitle" onclick="if(event.target === this) closeGratitudeModal()">
+    <div class="modal-card gratitude-modal-card">
+      <button type="button" class="modal-close-btn gratitude-close-btn" onclick="closeGratitudeModal()" aria-label="Tutup ucapan terima kasih">✕</button>
+
+      <div class="gratitude-hero">
+        <img src="assets/elements/elem-diamond-star.png" alt="" class="gratitude-decor-star" aria-hidden="true" />
+        <div class="gratitude-emblem-row">
+          <img src="assets/logo-bem-fteic.png" alt="Logo BEM FTEIC ITS" class="gratitude-logo" />
+          <span class="gratitude-logo-divider"></span>
+          <img src="assets/logo-kabinet-polaris-icon.png" alt="Logo Kabinet Polaris" class="gratitude-logo" />
+        </div>
+        <div class="gratitude-pill">APRESIASI &amp; TERIMA KASIH • KABINET POLARIS 2026</div>
+        <h3 id="gratitudeModalTitle" class="gratitude-title">Terima Kasih atas Dedikasi &amp; Jejak Langkah Hebat Kalian</h3>
+      </div>
+
+      <div class="gratitude-body">
+        <p class="gratitude-paragraph">
+          Terima kasih yang sebesar-besarnya kepada seluruh jajaran <strong>Kabinet</strong> dan <strong>Fungsionaris BEM FTEIC ITS Kabinet Polaris 2026</strong> atas segala kerja keras, waktu, tenaga, dan kontribusi tulus yang telah diberikan sepanjang perjalanan kepengurusan ini.
+        </p>
+        <p class="gratitude-paragraph">
+          Setiap dinamika yang dilalui, kolaborasi yang terjalin, serta seluruh <strong>jejak langkah yang telah kalian ukir di sini</strong> tidak akan pernah sia-sia—semuanya akan menjadi bekal berharga yang sangat berguna bagi perjalanan dan masa depan kalian kelak.
+        </p>
+
+        <blockquote class="gratitude-wish-box">
+          “We truly hope you all stay well, terus bertumbuh, dan sukses selalu di setiap langkah berikutnya. Sampai jumpa di puncak keberhasilan masing-masing!”
+        </blockquote>
+
+        <div class="gratitude-signature">
+          <span class="gratitude-sig-label">Dengan penuh rasa bangga &amp; terima kasih,</span>
+          <strong class="gratitude-sig-name">Biro Personalia (BPS)</strong>
+          <span class="gratitude-sig-sub">BEM FTEIC ITS • Kabinet Polaris 2026</span>
+        </div>
+
+        <div class="gratitude-actions">
+          <button type="button" class="btn-gratitude-close" onclick="closeGratitudeModal()">
+            <span>Terima Kasih &amp; Lanjutkan ke Portal</span>
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 3l5 5-5 5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ── 9. TOAST NOTIFICATION ── -->
   <div id="toastNotification" class="toast-box hidden">
     <div id="toastIcon" class="toast-icon">

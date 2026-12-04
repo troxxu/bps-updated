@@ -3046,6 +3046,7 @@ function initApp() {
       closeModal();
       closePinModal();
       closeProgressModal();
+      closeGratitudeModal();
     }
   });
 }
@@ -5819,6 +5820,22 @@ function updateDepartmentLeaderboard() {
 }
 window.updateDepartmentLeaderboard = updateDepartmentLeaderboard;
 
+function openGratitudeModal() {
+  const modal = document.getElementById("gratitudeModal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+window.openGratitudeModal = openGratitudeModal;
+
+function closeGratitudeModal() {
+  const modal = document.getElementById("gratitudeModal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+window.closeGratitudeModal = closeGratitudeModal;
+
 // 15. GLOBAL BOOTSTRAP INITIALIZER
 function bootstrapApp() {
   initScrollReveal();
@@ -5830,6 +5847,9 @@ function bootstrapApp() {
   renderAugustLeaderboard();
   renderSeptemberLeaderboard();
   switchPaAwardsPeriod('september');
+  setTimeout(() => {
+    if (typeof openGratitudeModal === 'function') openGratitudeModal();
+  }, 350);
   // Periode PA Oktober 2026 telah resmi ditutup & direkap: gunakan arsip BPH dari bph_evaluasi_departemen.js
   // setTimeout(() => syncLiveBphDepartemenSheets(false), 800);
 }
